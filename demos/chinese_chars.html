@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kangxi Radicals Mastery</title>
+    <title>HSK Level 1 Practice</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -277,6 +277,54 @@
             margin: 0.45rem 0 0.15rem;
             line-height: 1;
             text-align: center;
+            user-select: text;
+        }
+
+        .quiz-question-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 0.55rem;
+        }
+
+        .quiz-copy-btn {
+            display: inline-flex;
+            width: 1.75rem;
+            height: 1.75rem;
+            align-items: center;
+            justify-content: center;
+            align-self: flex-start;
+            margin-top: 0.45rem;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 9999px;
+            background: #f8fafc;
+            color: #475569;
+            transition: all 0.15s ease;
+        }
+
+        .quiz-copy-btn:hover {
+            border-color: #a5b4fc;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+
+        .quiz-copy-btn svg {
+            width: 0.9rem;
+            height: 0.9rem;
+        }
+
+        .quiz-copy-btn--success {
+            border-color: #6ee7b7;
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .quiz-copy-btn--error {
+            border-color: #fda4af;
+            background: #fff1f2;
+            color: #be123c;
         }
 
         .quiz-pinyin {
@@ -341,6 +389,24 @@
             border-radius: 0.75rem;
             font-size: 0.85rem;
             white-space: nowrap;
+        }
+
+        .quiz-explain-btn {
+            min-height: 2.75rem;
+            flex: 0 0 auto;
+            padding: 0.65rem 0.9rem;
+            border: 1px solid #c7d2fe;
+            border-radius: 0.75rem;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 0.82rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .quiz-explain-btn:hover {
+            border-color: #818cf8;
+            background: #e0e7ff;
         }
 
         #navReviewBtn {
@@ -1131,7 +1197,7 @@
             }
 
             .quiz-section.has-answer {
-                padding-bottom: 8.5rem;
+                padding-bottom: 11rem;
             }
 
             .quiz-feedback__text {
@@ -1139,6 +1205,10 @@
             }
 
             .quiz-next-btn {
+                width: 100%;
+            }
+
+            .quiz-explain-btn {
                 width: 100%;
             }
         }
@@ -1206,14 +1276,14 @@
                 <div class="app-brand__logo bg-indigo-600 text-white rounded-lg flex items-center justify-center font-bold zh-char">
                     漢
                 </div>
-                <h1 id="headerTitle" class="app-brand__title font-bold text-slate-800">Kangxi Radicals</h1>
+                <h1 id="headerTitle" class="app-brand__title font-bold text-slate-800">HSK Level 1</h1>
             </div>
             <div id="sectionTabs" class="flex bg-indigo-50 p-1 rounded-lg" role="tablist" aria-label="Section">
-                    <button id="secKangxiBtn" class="px-3 py-2 rounded-md font-semibold text-xs sm:text-sm transition-colors bg-white shadow-sm text-indigo-700" onclick="switchSection('kangxi')">
-                        Kangxi Radicals
-                    </button>
-                    <button id="secHskBtn" class="px-3 py-2 rounded-md font-semibold text-xs sm:text-sm transition-colors text-indigo-500 hover:text-indigo-700" onclick="switchSection('hsk')">
+                    <button id="secHskBtn" class="px-3 py-2 rounded-md font-semibold text-xs sm:text-sm transition-colors bg-white shadow-sm text-indigo-700" onclick="switchSection('hsk')">
                         HSK Level 1
+                    </button>
+                    <button id="secKangxiBtn" class="px-3 py-2 rounded-md font-semibold text-xs sm:text-sm transition-colors text-indigo-500 hover:text-indigo-700" onclick="switchSection('kangxi')">
+                        Kangxi Radicals
                     </button>
                     <button id="secPrimitiveBtn" class="px-3 py-2 rounded-md font-semibold text-xs sm:text-sm transition-colors text-indigo-500 hover:text-indigo-700" onclick="switchSection('primitives')">
                         Modern Primitives
@@ -1298,8 +1368,16 @@
                     <div class="quiz-board">
                         <div class="quiz-character-panel">
                             <!-- Character Display -->
-                            <div id="characterDisplay" class="zh-char quiz-character text-7xl sm:text-8xl font-medium text-slate-800 drop-shadow-sm select-none">
-                                <!-- Character gets injected here -->
+                            <div class="quiz-question-line">
+                                <div id="characterDisplay" class="zh-char quiz-character text-7xl sm:text-8xl font-medium text-slate-800 drop-shadow-sm">
+                                    <!-- Character gets injected here -->
+                                </div>
+                                <button id="copyQuizBtn" type="button" class="quiz-copy-btn" onclick="copyQuizText()" aria-label="Copy Chinese character or word">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <rect width="13" height="13" x="8" y="8" rx="2"></rect>
+                                        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+                                    </svg>
+                                </button>
                             </div>
 
                             <!-- Pinyin Reveal (Hidden initially) -->
@@ -1323,6 +1401,9 @@
             <!-- Pinned feedback and Next action -->
             <div id="feedbackArea" class="quiz-feedback hidden" role="status" aria-live="polite">
                 <p id="feedbackText" class="quiz-feedback__text font-bold"></p>
+                <button id="explainBtn" onclick="openQuizExplanation()" class="quiz-explain-btn hidden">
+                    Explain
+                </button>
                 <button id="nextBtn" onclick="nextQuestion()" class="quiz-next-btn bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-colors shadow-md shadow-indigo-200">
                     Next Character &rarr;
                 </button>
@@ -4046,6 +4127,10 @@
                 audioUnavailable: "Chinese pronunciation is unavailable on this device.",
                 audioLoading: "Loading Chinese voice...",
                 audioPlaybackError: "Could not play the Chinese pronunciation.",
+                explainStory: "Explain",
+                copyChinese: "Copy",
+                copiedChinese: "Copied",
+                copyFailed: "Copy failed",
                 searchPlaceholder: "Search characters, words, translations, or pinyin",
                 searchClear: "Clear search",
                 searchResults: (shown, total) => `${shown} of ${total} results`,
@@ -4121,6 +4206,10 @@
                 audioUnavailable: "Այս սարքում չինարենի արտասանությունը հասանելի չէ։",
                 audioLoading: "Չինարենի ձայնը բեռնվում է...",
                 audioPlaybackError: "Չհաջողվեց նվագարկել չինարենի արտասանությունը։",
+                explainStory: "Բացատրել",
+                copyChinese: "Պատճենել",
+                copiedChinese: "Պատճենված է",
+                copyFailed: "Չհաջողվեց պատճենել",
                 searchPlaceholder: "Փնտրել նշաններ, բառեր, թարգմանություններ կամ փինյին",
                 searchClear: "Մաքրել որոնումը",
                 searchResults: (shown, total) => `${shown} / ${total} արդյունք`,
@@ -4196,6 +4285,10 @@
                 audioUnavailable: "Китайское произношение недоступно на этом устройстве.",
                 audioLoading: "Китайский голос загружается...",
                 audioPlaybackError: "Не удалось воспроизвести китайское произношение.",
+                explainStory: "Объяснить",
+                copyChinese: "Копировать",
+                copiedChinese: "Скопировано",
+                copyFailed: "Не удалось скопировать",
                 searchPlaceholder: "Искать иероглифы, слова, перевод или пиньинь",
                 searchClear: "Очистить поиск",
                 searchResults: (shown, total) => `${shown} из ${total} результатов`,
@@ -4244,7 +4337,7 @@
 
         // Game State Variables
         let currentLang = 'en';
-        let currentSection = 'kangxi';
+        let currentSection = 'hsk';
         let currentTab = 'quiz';
         let hskStudyView = 'words';
         let studySearchQuery = '';
@@ -4255,6 +4348,7 @@
         let selectedIndex = null;
         let hasAnswered = false;
         let feedbackKind = null;
+        let copyFeedbackTimer = null;
         const savedQuizStates = { kangxi: null, hsk: null, primitives: null };
         const REVIEW_STORAGE_KEY = 'hsk-level1-review-v1';
         const REVIEW_SCHEMA_VERSION = 1;
@@ -4280,11 +4374,13 @@
         const headerTitle = document.getElementById('headerTitle');
         const questionPrompt = document.getElementById('questionPrompt');
         const characterDisplay = document.getElementById('characterDisplay');
+        const copyQuizBtn = document.getElementById('copyQuizBtn');
         const pinyinDisplay = document.getElementById('pinyinDisplay');
         const quizTradNote = document.getElementById('quizTradNote');
         const optionsContainer = document.getElementById('optionsContainer');
         const feedbackArea = document.getElementById('feedbackArea');
         const feedbackText = document.getElementById('feedbackText');
+        const explainBtn = document.getElementById('explainBtn');
         const nextBtn = document.getElementById('nextBtn');
         const studyTitle = document.getElementById('studyTitle');
         const studySubtitle = document.getElementById('studySubtitle');
@@ -4421,7 +4517,14 @@
         }
 
         function filterStudyEntries(items, getSearchValues) {
-            const tokens = normalizeStudySearch(studySearchQuery).split(' ').filter(Boolean);
+            const tokens = [...new Set(
+                normalizeStudySearch(studySearchQuery)
+                    .split(' ')
+                    .filter(Boolean)
+                    .flatMap(part => /[\u3400-\u9fff]/.test(part)
+                        ? [...part].filter(character => /[\u3400-\u9fff]/.test(character))
+                        : [part])
+            )];
             return items
                 .map((item, index) => ({ item, index }))
                 .filter(({ item }) => {
@@ -4429,7 +4532,7 @@
                     const haystack = normalizeStudySearch(
                         [].concat(getSearchValues(item)).filter(Boolean).join(' ')
                     );
-                    return tokens.every(token => haystack.includes(token));
+                    return tokens.some(token => haystack.includes(token));
                 });
         }
 
@@ -5086,6 +5189,9 @@
             streakLabel.textContent = t().streak;
             questionPrompt.textContent = isPrimitive() ? t().primitiveQuestion : isHsk() ? t().hskQuestion : t().question;
             nextBtn.textContent = isPrimitive() ? t().primitiveNext : isHsk() ? t().hskNext : t().next;
+            explainBtn.textContent = t().explainStory;
+            copyQuizBtn.setAttribute('aria-label', t().copyChinese);
+            copyQuizBtn.title = t().copyChinese;
 
             if (isPrimitive()) {
                 studyTitle.textContent = t().primitiveStudyHeading;
@@ -5228,6 +5334,8 @@
                 startReviewSession();
             } else if (currentTab === 'study') {
                 renderStudyGrid();
+            } else if (!currentQuestion) {
+                generateQuestion();
             }
 
             updateMainSectionVisibility();
@@ -5256,10 +5364,108 @@
             return array;
         }
 
+        function getQuizExplanationTarget() {
+            if (!currentQuestion) return null;
+            if (isHsk()) {
+                const characters = [...new Set(
+                    [...itemDisplay(currentQuestion)]
+                        .filter(character => /[\u3400-\u9fff]/.test(character))
+                )];
+                const storyCharacter = characters.find(character => hskCharacterStories[character]);
+                return {
+                    section: 'hsk',
+                    view: storyCharacter ? 'stories' : 'chars',
+                    query: characters.join(' ') || itemDisplay(currentQuestion)
+                };
+            }
+            if (isPrimitive()) {
+                return {
+                    section: 'primitives',
+                    view: null,
+                    query: currentQuestion.c
+                };
+            }
+            return {
+                section: 'kangxi',
+                view: null,
+                query: currentQuestion.c
+            };
+        }
+
+        function setCopyButtonFeedback(message, isError = false) {
+            clearTimeout(copyFeedbackTimer);
+            copyQuizBtn.title = message;
+            copyQuizBtn.setAttribute('aria-label', message);
+            copyQuizBtn.classList.toggle('quiz-copy-btn--success', !isError);
+            copyQuizBtn.classList.toggle('quiz-copy-btn--error', isError);
+            copyFeedbackTimer = setTimeout(() => {
+                copyQuizBtn.title = t().copyChinese;
+                copyQuizBtn.setAttribute('aria-label', t().copyChinese);
+                copyQuizBtn.classList.remove('quiz-copy-btn--success', 'quiz-copy-btn--error');
+            }, 1800);
+        }
+
+        function fallbackCopyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            const copied = document.execCommand('copy');
+            textarea.remove();
+            if (!copied) throw new Error('Copy command failed');
+        }
+
+        async function copyQuizText() {
+            if (!currentQuestion) return;
+            const text = itemDisplay(currentQuestion);
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    fallbackCopyText(text);
+                }
+                setCopyButtonFeedback(t().copiedChinese);
+            } catch {
+                setCopyButtonFeedback(t().copyFailed, true);
+            }
+        }
+
+        function buildExplanationUrl(target) {
+            const url = new URL(window.location.href);
+            url.hash = '';
+            url.search = '';
+            url.searchParams.set('section', target.section);
+            url.searchParams.set('tab', 'study');
+            if (target.section === 'hsk' && target.view) {
+                url.searchParams.set('view', target.view);
+            }
+            url.searchParams.set('q', target.query);
+            return url.toString();
+        }
+
+        function openQuizExplanation() {
+            const target = getQuizExplanationTarget();
+            if (!target) return;
+            const url = buildExplanationUrl(target);
+            const opened = window.open(url, '_blank');
+            if (opened) {
+                opened.opener = null;
+            } else {
+                window.location.assign(url);
+            }
+        }
+
         function generateQuestion() {
             hasAnswered = false;
             selectedIndex = null;
             feedbackKind = null;
+            explainBtn.classList.add('hidden');
+            copyQuizBtn.classList.remove('quiz-copy-btn--success', 'quiz-copy-btn--error');
+            copyQuizBtn.title = t().copyChinese;
+            copyQuizBtn.setAttribute('aria-label', t().copyChinese);
             feedbackArea.classList.add('hidden');
             pinyinDisplay.style.opacity = '0';
             pinyinDisplay.textContent = '';
@@ -5313,8 +5519,13 @@
             const display = itemDisplay(currentQuestion);
             const length = [...display].length;
             const sizeClass = length > 3 ? 'text-3xl sm:text-4xl' : length > 1 ? 'text-5xl sm:text-6xl' : 'text-7xl sm:text-8xl';
-            characterDisplay.className = `zh-char quiz-character ${sizeClass} font-medium text-slate-800 drop-shadow-sm select-none`;
+            characterDisplay.className = `zh-char quiz-character ${sizeClass} font-medium text-slate-800 drop-shadow-sm`;
             characterDisplay.textContent = display;
+            const showExplanation = hasAnswered &&
+                feedbackKind === 'incorrect' &&
+                Boolean(getQuizExplanationTarget());
+            explainBtn.classList.toggle('hidden', !showExplanation);
+            explainBtn.setAttribute('aria-label', t().explainStory);
 
             if (!isHsk() && currentQuestion.trad && currentQuestion.trad.char) {
                 const tradChar = document.createElement('span');
@@ -5720,6 +5931,49 @@
             );
         });
 
+        function applyInitialRoute() {
+            let params;
+            try {
+                params = new URL(window.location.href).searchParams;
+            } catch {
+                return false;
+            }
+
+            const section = params.get('section');
+            const tab = params.get('tab');
+            const view = params.get('view');
+            const query = params.get('q');
+            let hasStudyRoute = false;
+
+            if (section === 'hsk' || section === 'kangxi' || section === 'primitives') {
+                currentSection = section;
+                hasStudyRoute = true;
+            }
+            if (tab === 'study') {
+                currentTab = 'study';
+                hasStudyRoute = true;
+            }
+            if (currentSection === 'hsk' && ['words', 'chars', 'stories'].includes(view)) {
+                hskStudyView = view;
+            }
+            if (query !== null) {
+                studySearchQuery = query;
+                studySearchInput.value = query;
+                hasStudyRoute = true;
+            }
+            return hasStudyRoute;
+        }
+
+        function focusFirstStudyResult() {
+            requestAnimationFrame(() => {
+                const firstResult = studyGrid.children[0];
+                if (!firstResult) return;
+                firstResult.setAttribute('tabindex', '-1');
+                firstResult.focus({ preventScroll: true });
+                firstResult.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            });
+        }
+
         // Initialize Game
         window.onload = function() {
             let savedLang = 'en';
@@ -5728,9 +5982,17 @@
                 if (stored && I18N[stored]) savedLang = stored;
             } catch {}
 
+            const hasStudyRoute = applyInitialRoute();
             setLanguage(savedLang);
             initializeAudio();
-            generateQuestion();
+            updateMainSectionVisibility();
+            updateTabStyles();
+            if (currentTab === 'study') {
+                renderStudyGrid();
+                if (hasStudyRoute) focusFirstStudyResult();
+            } else {
+                generateQuestion();
+            }
         };
 
     </script>
