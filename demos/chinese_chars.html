@@ -231,6 +231,50 @@
             border-bottom: 1px solid #f1f5f9;
         }
 
+        .quiz-difficulty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .quiz-difficulty__label {
+            color: #94a3b8;
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .quiz-difficulty__buttons {
+            display: inline-flex;
+            gap: 0.2rem;
+            padding: 0.18rem;
+            border-radius: 0.65rem;
+            background: #f1f5f9;
+        }
+
+        .quiz-difficulty__btn {
+            padding: 0.3rem 0.55rem;
+            border-radius: 0.48rem;
+            color: #64748b;
+            font-size: 0.66rem;
+            font-weight: 700;
+            line-height: 1.2;
+            transition: all 0.15s ease;
+        }
+
+        .quiz-difficulty__btn:hover {
+            color: #334155;
+        }
+
+        .quiz-difficulty__btn.active {
+            background: #ffffff;
+            color: #4338ca;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        }
+
         .quiz-stats {
             display: flex;
             align-items: center;
@@ -1244,6 +1288,10 @@
                 line-height: 1.3;
             }
 
+            .quiz-difficulty {
+                justify-content: flex-start;
+            }
+
             .quiz-stat {
                 padding: 0.25rem 0.4rem;
                 font-size: 0.62rem;
@@ -1362,6 +1410,15 @@
                                 <span id="streakLabel">Streak</span>
                                 <span id="streakDisplay" class="text-amber-500 font-bold">0</span>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="quiz-difficulty">
+                        <span id="quizDifficultyLabel" class="quiz-difficulty__label">Difficulty</span>
+                        <div id="quizDifficultyButtons" class="quiz-difficulty__buttons" role="group" aria-label="Quiz difficulty">
+                            <button class="quiz-difficulty__btn" type="button" data-difficulty="easy" onclick="setQuizDifficulty('easy')">Easy</button>
+                            <button class="quiz-difficulty__btn active" type="button" data-difficulty="medium" onclick="setQuizDifficulty('medium')">Medium</button>
+                            <button class="quiz-difficulty__btn" type="button" data-difficulty="hard" onclick="setQuizDifficulty('hard')">Hard</button>
                         </div>
                     </div>
 
@@ -2358,6 +2415,81 @@
             const translation = hskWordTranslations[word.w];
             if (!translation) throw new Error(`Missing HSK translation for ${word.w}`);
             [word.ru, word.hy] = translation;
+        });
+
+        const hskSemanticGroups = [
+            ["爸爸", "妈妈", "哥哥", "弟弟", "姐姐", "妹妹", "儿子", "女儿", "家人", "孩子", "朋友", "男朋友", "女朋友", "女士", "先生"],
+            ["我", "我们", "你", "你们", "您", "他", "她", "它", "他们", "她们", "它们", "大家", "人", "谁"],
+            ["今天", "明天", "昨天", "今年", "明年", "去年", "现在", "时候", "时间", "早上", "上午", "中午", "下午", "晚上", "白天", "星期", "星期日", "星期天", "小时", "分钟", "点", "分", "钟", "日", "月", "年", "早", "晚", "正在"],
+            ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千", "零", "两", "半", "一半", "多少", "几", "一点儿", "一些", "些", "有些"],
+            ["吃", "喝", "饭", "早饭", "午饭", "晚饭", "米饭", "面包", "面条儿", "鸡蛋", "牛奶", "水", "茶", "菜", "包子", "饺子", "水果", "苹果", "好吃", "饭店"],
+            ["大学", "大学生", "老师", "学生", "同学", "上学", "学习", "学校", "小学", "小学生", "中学", "中学生", "课", "书", "书店", "读", "读书", "写", "字", "汉语", "汉字", "中文", "名字"],
+            ["家", "房间", "商店", "店", "超市", "饭店", "电影院", "医院", "学校", "公司", "中国"],
+            ["去", "来", "到", "回", "上", "下", "里", "外", "外边", "前", "后", "那边", "这边", "哪里", "那里", "哪儿", "那儿"],
+            ["说", "说话", "问", "叫", "名字", "电话", "打电话", "手机", "汉语", "中文", "语"],
+            ["爱", "喜欢", "高兴", "觉得", "想", "好玩儿", "漂亮", "好看", "好听", "热", "冷"],
+            ["起床", "睡觉", "睡", "工作", "上班", "下班", "上课", "下课", "休息", "坐", "住", "看", "听", "买", "卖", "找", "玩"],
+            ["哪", "哪个", "哪里", "哪儿", "哪些", "谁", "什么", "怎么", "怎么样", "多少", "几"],
+            ["这", "这个", "这里", "这儿", "这些", "那", "那个", "那里", "那儿", "那些", "哪个", "哪里", "哪儿", "哪些"],
+            ["天气", "雨", "下雨", "雪", "热", "冷", "天"],
+            ["衣服", "穿", "漂亮", "好看"],
+            ["钱", "元", "块", "贵", "便宜", "买", "卖", "商店", "超市", "店"],
+            ["大", "小", "多", "少", "高", "长", "冷", "热", "好", "坏"],
+            ["看", "看见", "读", "读书", "听", "听见", "说", "说话"],
+            ["坐", "车", "出租车", "飞机", "火车", "开车", "来", "去", "到", "回"]
+        ];
+
+        const hskConfusableGroups = [
+            ["看", "看见"],
+            ["听", "听见"],
+            ["说", "说话"],
+            ["读", "读书"],
+            ["认识", "知道"],
+            ["觉得", "想"],
+            ["爱", "喜欢"],
+            ["买", "卖"],
+            ["上班", "下班"],
+            ["上课", "下课"],
+            ["上午", "下午"],
+            ["早上", "晚"],
+            ["爸爸", "妈妈"],
+            ["哥哥", "弟弟"],
+            ["姐姐", "妹妹"],
+            ["男朋友", "女朋友"],
+            ["他", "她", "它"],
+            ["他们", "她们", "它们"],
+            ["日", "天"],
+            ["时候", "时间", "时"],
+            ["哪", "哪里", "哪儿", "哪个"],
+            ["那", "那里", "那儿", "那个"],
+            ["这", "这里", "这儿", "这个"],
+            ["哪些", "那些", "这些"],
+            ["来", "去"],
+            ["上", "下"],
+            ["大", "小"],
+            ["多", "少"],
+            ["冷", "热"],
+            ["男", "女"],
+            ["早饭", "午饭", "晚饭"],
+            ["星期日", "星期天"],
+            ["二", "两"],
+            ["一点儿", "一些", "些", "有些"],
+            ["别人", "大家", "人"]
+        ];
+
+        const hskSemanticGroupByWord = new Map();
+        hskSemanticGroups.forEach((group, groupIndex) => {
+            group.forEach(word => {
+                if (!hskSemanticGroupByWord.has(word)) hskSemanticGroupByWord.set(word, new Set());
+                hskSemanticGroupByWord.get(word).add(groupIndex);
+            });
+        });
+        const hskConfusableGroupByWord = new Map();
+        hskConfusableGroups.forEach((group, groupIndex) => {
+            group.forEach(word => {
+                if (!hskConfusableGroupByWord.has(word)) hskConfusableGroupByWord.set(word, new Set());
+                hskConfusableGroupByWord.get(word).add(groupIndex);
+            });
         });
 
         const posAbbreviations = {
@@ -4099,6 +4231,10 @@
                 header: "Kangxi Radicals",
                 quizTab: "Quiz Mode",
                 studyTab: "Study Reference",
+                difficulty: "Difficulty",
+                difficultyEasy: "Easy",
+                difficultyMedium: "Medium",
+                difficultyHard: "Hard",
                 reviewTab: "Daily Review",
                 reviewEyebrow: "HSK Level 1",
                 reviewHeading: "Daily Review",
@@ -4178,6 +4314,10 @@
                 header: "Կանսիի արմատներ",
                 quizTab: "Վիկտորինա",
                 studyTab: "Ուսումնական տեղեկատու",
+                difficulty: "Բարդություն",
+                difficultyEasy: "Հեշտ",
+                difficultyMedium: "Միջին",
+                difficultyHard: "Դժվար",
                 reviewTab: "Օրական կրկնություն",
                 reviewEyebrow: "HSK 1-ին մակարդակ",
                 reviewHeading: "Օրական կրկնություն",
@@ -4257,6 +4397,10 @@
                 header: "Радикалы Канси",
                 quizTab: "Режим викторины",
                 studyTab: "Справочник",
+                difficulty: "Сложность",
+                difficultyEasy: "Легко",
+                difficultyMedium: "Средне",
+                difficultyHard: "Сложно",
                 reviewTab: "Ежедневное повторение",
                 reviewEyebrow: "HSK, уровень 1",
                 reviewHeading: "Ежедневное повторение",
@@ -4356,9 +4500,15 @@
         const REVIEW_NEW_DAILY_LIMIT = 10;
         const REVIEW_NEW_WORD_DAILY_LIMIT = 6;
         const REVIEW_NEW_CHAR_DAILY_LIMIT = 4;
+        const QUIZ_DIFFICULTY_STORAGE_KEY = 'hsk-quiz-difficulty';
         let reviewState = loadReviewState();
         let reviewSession = null;
         let reviewMessageAction = 'study';
+        let quizDifficulty = 'medium';
+        try {
+            const storedDifficulty = localStorage.getItem(QUIZ_DIFFICULTY_STORAGE_KEY);
+            if (['easy', 'medium', 'hard'].includes(storedDifficulty)) quizDifficulty = storedDifficulty;
+        } catch {}
         const speechSupported = typeof window !== 'undefined' &&
             'speechSynthesis' in window &&
             'SpeechSynthesisUtterance' in window;
@@ -4431,6 +4581,8 @@
         const navQuizBtn = document.getElementById('navQuizBtn');
         const navStudyBtn = document.getElementById('navStudyBtn');
         const navReviewBtn = document.getElementById('navReviewBtn');
+        const quizDifficultyLabel = document.getElementById('quizDifficultyLabel');
+        const quizDifficultyButtons = document.getElementById('quizDifficultyButtons');
         const secKangxiBtn = document.getElementById('secKangxiBtn');
         const secHskBtn = document.getElementById('secHskBtn');
         const secPrimitiveBtn = document.getElementById('secPrimitiveBtn');
@@ -5137,6 +5289,26 @@
             navReviewBtn.className = currentTab === 'review' ? active : inactive;
         }
 
+        function updateDifficultyStyles() {
+            quizDifficultyButtons.querySelectorAll('[data-difficulty]').forEach(button => {
+                button.classList.toggle('active', button.dataset.difficulty === quizDifficulty);
+                button.setAttribute('aria-pressed', String(button.dataset.difficulty === quizDifficulty));
+            });
+        }
+
+        function setQuizDifficulty(difficulty) {
+            if (!['easy', 'medium', 'hard'].includes(difficulty)) return;
+            quizDifficulty = difficulty;
+            try {
+                localStorage.setItem(QUIZ_DIFFICULTY_STORAGE_KEY, difficulty);
+            } catch {}
+            updateDifficultyStyles();
+            if (currentQuestion && !hasAnswered) {
+                buildOptions();
+                renderQuizUI();
+            }
+        }
+
         function updateSectionStyles() {
             const active = "px-3 py-2 rounded-md font-semibold text-xs sm:text-sm transition-colors bg-white shadow-sm text-indigo-700";
             const inactive = "px-3 py-2 rounded-md font-semibold text-xs sm:text-sm transition-colors text-indigo-500 hover:text-indigo-700";
@@ -5167,6 +5339,11 @@
             navQuizBtn.textContent = t().quizTab;
             navStudyBtn.textContent = t().studyTab;
             navReviewBtn.textContent = t().reviewTab;
+            quizDifficultyLabel.textContent = t().difficulty;
+            quizDifficultyButtons.setAttribute('aria-label', t().difficulty);
+            quizDifficultyButtons.querySelector('[data-difficulty="easy"]').textContent = t().difficultyEasy;
+            quizDifficultyButtons.querySelector('[data-difficulty="medium"]').textContent = t().difficultyMedium;
+            quizDifficultyButtons.querySelector('[data-difficulty="hard"]').textContent = t().difficultyHard;
             reviewEyebrow.textContent = t().reviewEyebrow;
             reviewHeading.textContent = t().reviewHeading;
             reviewSubtitleText.textContent = t().reviewSubtitle;
@@ -5224,6 +5401,7 @@
             updateSectionStyles();
             updateTabStyles();
             updateHskViewStyles();
+            updateDifficultyStyles();
             updatePronunciationAvailability();
         }
 
@@ -5477,39 +5655,114 @@
             renderQuizUI();
         }
 
+        function getMeaningTokens(item) {
+            return new Set(
+                normalizeStudySearch(meaningText(item))
+                    .split(/[^\p{L}\p{N}]+/u)
+                    .filter(token => token.length > 1)
+            );
+        }
+
+        function getSharedGroupCount(a, b, groupMap) {
+            const aGroups = groupMap.get(a.w);
+            const bGroups = groupMap.get(b.w);
+            if (!aGroups || !bGroups) return 0;
+            return [...aGroups].filter(group => bGroups.has(group)).length;
+        }
+
+        function getQuizRelationScore(a, b, currentMeaning) {
+            const bMeaning = meaningText(b);
+            if (normalizeStudySearch(bMeaning) === normalizeStudySearch(currentMeaning)) {
+                return Number.POSITIVE_INFINITY;
+            }
+
+            let score = 0;
+            if (isHsk()) {
+                score += getSharedGroupCount(a, b, hskConfusableGroupByWord) * 120;
+                score += getSharedGroupCount(a, b, hskSemanticGroupByWord) * 45;
+            }
+
+            const aTokens = getMeaningTokens(a);
+            const bTokens = getMeaningTokens(b);
+            const sharedTokens = [...aTokens].filter(token => bTokens.has(token));
+            score += sharedTokens.length * 35;
+
+            const aText = normalizeStudySearch(meaningText(a));
+            const bText = normalizeStudySearch(bMeaning);
+            if (
+                aText.length > 2 &&
+                bText.length > 2 &&
+                (aText.includes(bText) || bText.includes(aText))
+            ) {
+                score += 24;
+            }
+
+            const aChinese = itemDisplay(a);
+            const bChinese = itemDisplay(b);
+            const sharedCharacters = [...new Set([...aChinese])]
+                .filter(character => bChinese.includes(character));
+            score += sharedCharacters.length * 10;
+
+            if (isHsk() && a.pos === b.pos) score += 1;
+            const aPinyin = normalizeStudySearch(a.p).replace(/\s+/g, '');
+            const bPinyin = normalizeStudySearch(b.p).replace(/\s+/g, '');
+            if (aPinyin[0] && aPinyin[0] === bPinyin[0]) score += 1;
+            return score;
+        }
+
+        function takeDistinctDistractors(pool, count = 3) {
+            const selected = [];
+            const seenMeanings = new Set([normalizeStudySearch(meaningText(currentQuestion))]);
+            for (const candidate of pool) {
+                const meaning = normalizeStudySearch(meaningText(candidate));
+                if (seenMeanings.has(meaning)) continue;
+                seenMeanings.add(meaning);
+                selected.push(candidate);
+                if (selected.length === count) return selected;
+            }
+            return selected;
+        }
+
         function buildOptions() {
-            // Pick 3 unique distractors, avoiding identical meanings
             const data = activeData();
-            let distractors = [];
-            let attempts = 0;
+            const currentMeaning = meaningText(currentQuestion);
+            const ranked = data
+                .filter(candidate => candidate !== currentQuestion)
+                .map(candidate => ({
+                    candidate,
+                    score: getQuizRelationScore(currentQuestion, candidate, currentMeaning),
+                    random: Math.random()
+                }))
+                .filter(entry => Number.isFinite(entry.score))
+                .sort((a, b) => b.score - a.score || a.random - b.random)
+                .map(entry => entry.candidate);
 
-            while (distractors.length < 3 && attempts < 5000) {
-                attempts++;
-                const candidate = getRandomItem();
-                if (candidate === currentQuestion) continue;
-
-                if (isHsk()) {
-                    const candidateMeaning = meaningText(candidate);
-                    if (candidateMeaning === meaningText(currentQuestion)) continue;
-                    if (distractors.some(d => meaningText(d) === candidateMeaning)) continue;
-                } else {
-                    if (candidate.c === currentQuestion.c) continue;
-                    if (sharesMeaning(candidate, currentQuestion)) continue;
-                    if (distractors.some(d => sharesMeaning(d, candidate))) continue;
-                }
-
-                distractors.push(candidate);
+            let pool;
+            if (quizDifficulty === 'hard') {
+                const strong = ranked.slice(0, Math.min(16, ranked.length));
+                pool = shuffleArray(strong);
+            } else if (quizDifficulty === 'medium') {
+                const related = ranked
+                    .filter(candidate => getQuizRelationScore(currentQuestion, candidate, currentMeaning) >= 5)
+                    .slice(0, 30);
+                pool = shuffleArray(related.length >= 3 ? related : ranked.slice(0, 24));
+            } else {
+                const unrelated = ranked
+                    .slice()
+                    .reverse()
+                    .filter(candidate => getQuizRelationScore(currentQuestion, candidate, currentMeaning) < 5)
+                    .slice(0, 60);
+                pool = shuffleArray(unrelated.length >= 3 ? unrelated : ranked.slice().reverse().slice(0, 40));
             }
 
+            let distractors = takeDistinctDistractors(pool);
             if (distractors.length < 3) {
-                for (const candidate of shuffleArray(data.slice())) {
-                    if (candidate === currentQuestion || distractors.includes(candidate)) continue;
-                    distractors.push(candidate);
-                    if (distractors.length === 3) break;
-                }
+                distractors = takeDistinctDistractors([
+                    ...distractors,
+                    ...shuffleArray(ranked)
+                ]);
             }
 
-            // Combine and shuffle
             currentOptions = shuffleArray([currentQuestion, ...distractors]);
             selectedIndex = null;
         }
