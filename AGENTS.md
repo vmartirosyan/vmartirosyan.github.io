@@ -23,6 +23,10 @@ or CVs.
 - A rejected paper may remain in the private tracker as `Rejected` for history,
   but it must not have a `cv_id` and must not appear in `cv.yaml` or any public
   publication list.
+- Set `"hidden": true` on the tracker row and `hidden: true` on the matching
+  `cv.yaml` publication to retain an entry in authoritative data while excluding
+  it from generated CVs and public pages. Keep the publication's group IDs in
+  place so it can be restored by removing the hidden flag.
 
 ### 2. Validate the source data
 
